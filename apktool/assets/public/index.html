@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru" style="background-color: #000000; color: #ffffff;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
+    <link rel="preconnect" href="https://api.themoviedb.org" crossorigin />
+    <link rel="preconnect" href="https://torrentkino.org" crossorigin />
+    <link rel="preconnect" href="https://torrfilm.gurufrilansa.ru" crossorigin />
+    <link rel="preconnect" href="https://rutor.info" crossorigin />
+    <link rel="preconnect" href="https://nnmclub.to" crossorigin />
+    <link rel="preconnect" href="https://megapeer.vip" crossorigin />
+    <link rel="preconnect" href="https://www.film.ru" crossorigin />
+    <title>TorrFilm</title>
+    <script>
+      // Essential polyfills for legacy Android System WebView (Android 9 / Chrome 66+)
+      (function() {
+        if (typeof globalThis === 'undefined') {
+          window.globalThis = window;
+        }
+        if (typeof global === 'undefined') {
+          window.global = window;
+        }
+
+        if (typeof AbortSignal !== 'undefined' && !AbortSignal.timeout) {
+          AbortSignal.timeout = function(ms) {
+            var controller = new AbortController();
+            setTimeout(function() {
+              try {
+                controller.abort(new DOMException('The operation timed out', 'TimeoutError'));
+              } catch (e) {
+                controller.abort();
+              }
+            }, ms);
+            return controller.signal;
+          };
+        }
+
+        if (typeof Promise !== 'undefined') {
+          if (!Promise.allSettled) {
+            Promise.allSettled = function(promises) {
+              return Promise.all(
+                Array.from(promises).map(function(p) {
+                  return Promise.resolve(p).then(
+                    function(val) { return { status: 'fulfilled', value: val }; },
+                    function(err) { return { status: 'rejected', reason: err }; }
+                  );
+                })
+              );
+            };
+          }
+          if (!Promise.any) {
+            Promise.any = function(promises) {
+              return new Promise(function(resolve, reject) {
+                var arr = Array.from(promises);
+                if (arr.length === 0) {
+                  reject(new Error('All promises were rejected'));
+                  return;
+                }
+                var count = arr.length;
+                var errors = [];
+                arr.forEach(function(p) {
+                  Promise.resolve(p).then(resolve, function(err) {
+                    errors.push(err);
+                    count--;
+                    if (count === 0) reject(new Error('All promises were rejected'));
+                  });
+                });
+              });
+            };
+          }
+        }
+
+        if (!Array.prototype.flat) {
+          Array.prototype.flat = function(depth) {
+            var d = depth === undefined ? 1 : Math.floor(depth);
+            if (d < 1) return Array.prototype.slice.call(this);
+            return (function flatten(arr, currentDepth) {
+              var res = [];
+              for (var i = 0; i < arr.length; i++) {
+                if (i in arr) {
+                  var val = arr[i];
+                  if (Array.isArray(val) && currentDepth > 0) {
+                    res.push.apply(res, flatten(val, currentDepth - 1));
+                  } else {
+                    res.push(val);
+                  }
+                }
+              }
+              return res;
+            })(this, d);
+          };
+        }
+
+        if (!Array.prototype.flatMap) {
+          Array.prototype.flatMap = function(callback, thisArg) {
+            return this.map(callback, thisArg).flat();
+          };
+        }
+
+        if (!Array.prototype.at) {
+          Array.prototype.at = function(n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            if (n < 0 || n >= this.length) return undefined;
+            return this[n];
+          };
+        }
+
+        if (!String.prototype.at) {
+          String.prototype.at = function(n) {
+            n = Math.trunc(n) || 0;
+            if (n < 0) n += this.length;
+            if (n < 0 || n >= this.length) return '';
+            return this.charAt(n);
+          };
+        }
+
+        if (!String.prototype.matchAll) {
+          String.prototype.matchAll = function(regexp) {
+            if (!(regexp instanceof RegExp)) {
+              regexp = new RegExp(regexp, 'g');
+            } else if (!regexp.global) {
+              throw new TypeError('String.prototype.matchAll called with a non-global RegExp argument');
+            }
+            var str = String(this);
+            var flags = regexp.flags.indexOf('g') === -1 ? regexp.flags + 'g' : regexp.flags;
+            var re = new RegExp(regexp.source, flags);
+            re.lastIndex = regexp.lastIndex;
+            var matches = [];
+            var match;
+            while ((match = re.exec(str)) !== null) {
+              matches.push(match);
+              if (match[0] === '') {
+                re.lastIndex++;
+              }
+            }
+            return matches[Symbol.iterator] ? matches[Symbol.iterator]() : {
+              next: function() {
+                var item = matches.shift();
+                return { value: item, done: item === undefined };
+              }
+            };
+          };
+        }
+
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function(search, replacement) {
+            if (search instanceof RegExp) {
+              if (!search.global) throw new TypeError('replaceAll called with non-global RegExp');
+              return this.replace(search, replacement);
+            }
+            return this.split(search).join(replacement);
+          };
+        }
+
+        if (!Object.hasOwn) {
+          Object.hasOwn = function(obj, prop) {
+            return Object.prototype.hasOwnProperty.call(obj, prop);
+          };
+        }
+
+        if (!Object.fromEntries) {
+          Object.fromEntries = function(entries) {
+            if (!entries) throw new TypeError('Object.fromEntries requires an argument');
+            var obj = {};
+            for (var pair of entries) {
+              obj[pair[0]] = pair[1];
+            }
+            return obj;
+          };
+        }
+
+        if (typeof window.queueMicrotask !== 'function') {
+          window.queueMicrotask = function(fn) {
+            Promise.resolve().then(fn).catch(function(err) {
+              setTimeout(function() { throw err; }, 0);
+            });
+          };
+        }
+
+        if (typeof window.requestIdleCallback !== 'function') {
+          window.requestIdleCallback = function(cb) {
+            return setTimeout(function() {
+              cb({
+                didTimeout: false,
+                timeRemaining: function() { return 50; }
+              });
+            }, 1);
+          };
+          window.cancelIdleCallback = function(id) {
+            clearTimeout(id);
+          };
+        }
+      })();
+    </script>
+    <script>
+      (function() {
+        try {
+          var devPref = localStorage.getItem('tv_ui_device_mode');
+          var devMode = 'tv';
+          var w = window.innerWidth;
+          var h = window.innerHeight;
+          var isCoarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints > 0 && 'ontouchstart' in window);
+          if (devPref === 'tv') {
+            devMode = 'tv';
+          } else if (devPref === 'mobile') {
+            devMode = h > w ? 'mobile-portrait' : 'mobile-landscape';
+          } else if (window.AndroidTVBridge && window.AndroidTVBridge.isTelevision && window.AndroidTVBridge.isTelevision()) {
+            devMode = 'tv';
+          } else if (window.AndroidTVBridge && window.AndroidTVBridge.hasTouchScreen) {
+            devMode = window.AndroidTVBridge.hasTouchScreen() ? (h > w ? 'mobile-portrait' : 'mobile-landscape') : 'tv';
+          } else if (h > w) {
+            devMode = 'mobile-portrait';
+          } else if (isCoarse && (w <= 1400 || h <= 850)) {
+            devMode = 'mobile-landscape';
+          }
+          document.documentElement.setAttribute('data-device', devMode);
+          document.documentElement.setAttribute('data-input', (isCoarse && devMode !== 'tv') ? 'touch' : 'dpad');
+
+          var saved = localStorage.getItem('tv_ui_scale_mode');
+          if (devMode !== 'tv') {
+            document.documentElement.classList.remove('tv-mode-720p');
+          } else if (saved === 'compact') {
+            document.documentElement.classList.add('tv-mode-720p');
+          } else if (saved === 'standard') {
+            document.documentElement.classList.remove('tv-mode-720p');
+          } else {
+            var isCompact = false;
+            if (window.AndroidTVBridge && window.AndroidTVBridge.is720pOrCompact) {
+              isCompact = Boolean(window.AndroidTVBridge.is720pOrCompact());
+            } else {
+              var dpr = window.devicePixelRatio || 1;
+              var physW = Math.round((window.screen ? window.screen.width : window.innerWidth) * dpr);
+              var physH = Math.round((window.screen ? window.screen.height : window.innerHeight) * dpr);
+              if (window.AndroidTVBridge && window.AndroidTVBridge.getDisplayHeight) {
+                try {
+                  physH = window.AndroidTVBridge.getDisplayHeight();
+                  physW = window.AndroidTVBridge.getDisplayWidth ? window.AndroidTVBridge.getDisplayWidth() : physW;
+                } catch(e) {}
+              }
+              if (physH <= 768 || physW <= 1366 || window.innerHeight <= 500) {
+                isCompact = true;
+              }
+            }
+            if (isCompact) {
+              document.documentElement.classList.add('tv-mode-720p');
+            }
+          }
+
+          var s = document.documentElement.style;
+          if (w <= 1050) {
+            s.setProperty('--tv-pill-padding', '0 7px');
+            s.setProperty('--tv-pill-height', '27px');
+            s.setProperty('--tv-pill-font', '11px');
+            s.setProperty('--tv-filter-gap', '4px');
+          } else if (w <= 1800) {
+            s.setProperty('--tv-pill-padding', '0 12px');
+            s.setProperty('--tv-pill-height', '31px');
+            s.setProperty('--tv-pill-font', '13px');
+            s.setProperty('--tv-filter-gap', '8px');
+          } else {
+            s.setProperty('--tv-pill-padding', '0 16px');
+            s.setProperty('--tv-pill-height', '35px');
+            s.setProperty('--tv-pill-font', '14.5px');
+            s.setProperty('--tv-filter-gap', '12px');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-DonB_LTe.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-vendor-Dg8JEXfl.js">
+    <link rel="modulepreload" crossorigin href="/assets/parser-vendor-BXkhO-lG.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-j8P99tvi.css">
+  </head>
+  <body class="tv-body" style="background-color: #000000; color: #ffffff; margin: 0; padding: 0;">
+    <div id="root"></div>
+  </body>
+</html>
